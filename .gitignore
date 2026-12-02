@@ -1,0 +1,8 @@
+# Voice recordings and transcripts are personal data: never commit them.
+data/
+results/predictions/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/

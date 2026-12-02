@@ -1,0 +1,534 @@
+{
+  "clips": 97,
+  "reference_words": 904,
+  "systems": {
+    "whisper-small-auto": {
+      "wer": 0.9635,
+      "wer_interval": [
+        0.8793,
+        1.1214
+      ],
+      "wer_capped": 0.8695,
+      "wer_capped_interval": [
+        0.8374,
+        0.9119
+      ],
+      "cer": 0.7188,
+      "cer_interval": [
+        0.6449,
+        0.8617
+      ],
+      "letter_error_rate": 0.7209,
+      "letter_error_rate_interval": [
+        0.6474,
+        0.8545
+      ],
+      "substitutions_per_100_words": 45.2,
+      "deletions_per_100_words": 40.5,
+      "insertions_per_100_words": 10.6,
+      "clips_with_no_output": 25,
+      "most_insertions_in_one_clip": 51,
+      "by_language": {
+        "eng": {
+          "words": 312,
+          "word_miss": 0.6026,
+          "char_err": 0.611,
+          "letter_err": 0.6227
+        },
+        "mixed": {
+          "words": 29,
+          "word_miss": 1.0,
+          "char_err": 0.8806,
+          "letter_err": 0.6169
+        },
+        "sot": {
+          "words": 563,
+          "word_miss": 0.9911,
+          "char_err": 1.1246,
+          "letter_err": 0.8045
+        }
+      },
+      "by_switch_position": {
+        "inside": {
+          "words": 568,
+          "word_miss": 0.8504,
+          "char_err": 0.9095,
+          "letter_err": 0.7663
+        },
+        "switch": {
+          "words": 336,
+          "word_miss": 0.869,
+          "char_err": 0.9019,
+          "letter_err": 0.6558
+        }
+      },
+      "wer_spelling_folded": 0.9635,
+      "cer_spelling_folded": 0.72,
+      "wer_suffix_split": 0.9528,
+      "efficiency": {
+        "system": "whisper-small-auto",
+        "family": "whisper",
+        "language_setting": "auto",
+        "int8": false,
+        "parameters_millions": 241.7,
+        "size_on_disk_mb": 967.1,
+        "memory_added_by_model_mb": 129.3,
+        "peak_process_memory_mb": 1942.1,
+        "load_seconds": 2.64,
+        "clips": 97,
+        "audio_seconds": 202.12,
+        "seconds_per_clip_median": 7.6474,
+        "seconds_per_clip_p95": 12.7653,
+        "real_time_factor": 4.0349,
+        "pass_totals_seconds": [
+          815.54
+        ],
+        "threads": 4,
+        "timing_passes": 1,
+        "seed": 20261202,
+        "machine": "x86_64",
+        "torch": "2.5.1+cpu"
+      }
+    },
+    "whisper-small-en": {
+      "wer": 0.9613,
+      "wer_interval": [
+        0.7981,
+        1.233
+      ],
+      "wer_capped": 0.7998,
+      "wer_capped_interval": [
+        0.7486,
+        0.8579
+      ],
+      "cer": 0.6659,
+      "cer_interval": [
+        0.5436,
+        0.8556
+      ],
+      "letter_error_rate": 0.6716,
+      "letter_error_rate_interval": [
+        0.5567,
+        0.8473
+      ],
+      "substitutions_per_100_words": 60.5,
+      "deletions_per_100_words": 16.3,
+      "insertions_per_100_words": 19.4,
+      "clips_with_no_output": 0,
+      "most_insertions_in_one_clip": 107,
+      "by_language": {
+        "eng": {
+          "words": 312,
+          "word_miss": 0.3429,
+          "char_err": 0.3318,
+          "letter_err": 0.298
+        },
+        "mixed": {
+          "words": 29,
+          "word_miss": 1.0,
+          "char_err": 0.7512,
+          "letter_err": 0.6965
+        },
+        "sot": {
+          "words": 563,
+          "word_miss": 0.9911,
+          "char_err": 1.0892,
+          "letter_err": 0.9411
+        }
+      },
+      "by_switch_position": {
+        "inside": {
+          "words": 568,
+          "word_miss": 0.7465,
+          "char_err": 0.7658,
+          "letter_err": 0.7253
+        },
+        "switch": {
+          "words": 336,
+          "word_miss": 0.8036,
+          "char_err": 0.7728,
+          "letter_err": 0.5947
+        }
+      },
+      "wer_spelling_folded": 0.9613,
+      "cer_spelling_folded": 0.6668,
+      "wer_suffix_split": 0.9474,
+      "efficiency": {
+        "system": "whisper-small-en",
+        "family": "whisper",
+        "language_setting": "en",
+        "int8": false,
+        "parameters_millions": 241.7,
+        "size_on_disk_mb": 967.1,
+        "memory_added_by_model_mb": 128.8,
+        "peak_process_memory_mb": 1897.0,
+        "load_seconds": 1.66,
+        "clips": 97,
+        "audio_seconds": 202.12,
+        "seconds_per_clip_median": 3.5303,
+        "seconds_per_clip_p95": 5.1094,
+        "real_time_factor": 1.8255,
+        "pass_totals_seconds": [
+          368.96
+        ],
+        "threads": 4,
+        "timing_passes": 1,
+        "seed": 20261202,
+        "machine": "x86_64",
+        "torch": "2.5.1+cpu"
+      }
+    },
+    "mms-1b-nso": {
+      "wer": 0.8639,
+      "wer_interval": [
+        0.8156,
+        0.9015
+      ],
+      "wer_capped": 0.8551,
+      "wer_capped_interval": [
+        0.809,
+        0.8908
+      ],
+      "cer": 0.4038,
+      "cer_interval": [
+        0.368,
+        0.4296
+      ],
+      "letter_error_rate": 0.3777,
+      "letter_error_rate_interval": [
+        0.3419,
+        0.4046
+      ],
+      "substitutions_per_100_words": 51.5,
+      "deletions_per_100_words": 33.3,
+      "insertions_per_100_words": 1.5,
+      "clips_with_no_output": 0,
+      "most_insertions_in_one_clip": 3,
+      "by_language": {
+        "eng": {
+          "words": 312,
+          "word_miss": 0.6987,
+          "char_err": 0.6141,
+          "letter_err": 0.3553
+        },
+        "mixed": {
+          "words": 29,
+          "word_miss": 1.0,
+          "char_err": 0.8358,
+          "letter_err": 0.4328
+        },
+        "sot": {
+          "words": 563,
+          "word_miss": 0.9236,
+          "char_err": 1.0795,
+          "letter_err": 0.3877
+        }
+      },
+      "by_switch_position": {
+        "inside": {
+          "words": 568,
+          "word_miss": 0.831,
+          "char_err": 0.8663,
+          "letter_err": 0.36
+        },
+        "switch": {
+          "words": 336,
+          "word_miss": 0.878,
+          "char_err": 0.9004,
+          "letter_err": 0.403
+        }
+      },
+      "wer_spelling_folded": 0.8584,
+      "cer_spelling_folded": 0.4047,
+      "wer_suffix_split": 0.8648,
+      "efficiency": {
+        "system": "mms-1b-nso",
+        "family": "wav2vec2",
+        "language_setting": "nso",
+        "int8": false,
+        "parameters_millions": 964.7,
+        "size_on_disk_mb": 3859.4,
+        "memory_added_by_model_mb": 3920.7,
+        "peak_process_memory_mb": 7983.6,
+        "load_seconds": 10.46,
+        "clips": 97,
+        "audio_seconds": 202.12,
+        "seconds_per_clip_median": 1.6808,
+        "seconds_per_clip_p95": 3.7152,
+        "real_time_factor": 0.9257,
+        "pass_totals_seconds": [
+          187.11
+        ],
+        "threads": 4,
+        "timing_passes": 1,
+        "seed": 20261202,
+        "machine": "x86_64",
+        "torch": "2.5.1+cpu"
+      }
+    },
+    "mms-1b-eng": {
+      "wer": 0.8772,
+      "wer_interval": [
+        0.8189,
+        0.9156
+      ],
+      "wer_capped": 0.8606,
+      "wer_capped_interval": [
+        0.8128,
+        0.8958
+      ],
+      "cer": 0.4516,
+      "cer_interval": [
+        0.4092,
+        0.4799
+      ],
+      "letter_error_rate": 0.4291,
+      "letter_error_rate_interval": [
+        0.388,
+        0.4594
+      ],
+      "substitutions_per_100_words": 55.2,
+      "deletions_per_100_words": 30.5,
+      "insertions_per_100_words": 2.0,
+      "clips_with_no_output": 0,
+      "most_insertions_in_one_clip": 12,
+      "by_language": {
+        "eng": {
+          "words": 312,
+          "word_miss": 0.6859,
+          "char_err": 0.6086,
+          "letter_err": 0.3875
+        },
+        "mixed": {
+          "words": 29,
+          "word_miss": 0.9655,
+          "char_err": 0.8507,
+          "letter_err": 0.4478
+        },
+        "sot": {
+          "words": 563,
+          "word_miss": 0.9467,
+          "char_err": 1.0955,
+          "letter_err": 0.4574
+        }
+      },
+      "by_switch_position": {
+        "inside": {
+          "words": 568,
+          "word_miss": 0.8327,
+          "char_err": 0.8816,
+          "letter_err": 0.4126
+        },
+        "switch": {
+          "words": 336,
+          "word_miss": 0.8988,
+          "char_err": 0.8966,
+          "letter_err": 0.4528
+        }
+      },
+      "wer_spelling_folded": 0.875,
+      "cer_spelling_folded": 0.453,
+      "wer_suffix_split": 0.882,
+      "efficiency": {
+        "system": "mms-1b-eng",
+        "family": "wav2vec2",
+        "language_setting": "eng",
+        "int8": false,
+        "parameters_millions": 964.8,
+        "size_on_disk_mb": 3859.8,
+        "memory_added_by_model_mb": 3922.3,
+        "peak_process_memory_mb": 7944.2,
+        "load_seconds": 8.65,
+        "clips": 97,
+        "audio_seconds": 202.12,
+        "seconds_per_clip_median": 1.7541,
+        "seconds_per_clip_p95": 3.2192,
+        "real_time_factor": 0.8789,
+        "pass_totals_seconds": [
+          177.64
+        ],
+        "threads": 4,
+        "timing_passes": 1,
+        "seed": 20261202,
+        "machine": "x86_64",
+        "torch": "2.5.1+cpu"
+      }
+    },
+    "whisper-small-en-int8": {
+      "wer": 0.9558,
+      "wer_interval": [
+        0.7977,
+        1.2244
+      ],
+      "wer_capped": 0.8042,
+      "wer_capped_interval": [
+        0.7541,
+        0.8603
+      ],
+      "cer": 0.656,
+      "cer_interval": [
+        0.5512,
+        0.8195
+      ],
+      "letter_error_rate": 0.6688,
+      "letter_error_rate_interval": [
+        0.5717,
+        0.8081
+      ],
+      "substitutions_per_100_words": 60.2,
+      "deletions_per_100_words": 17.4,
+      "insertions_per_100_words": 18.0,
+      "clips_with_no_output": 0,
+      "most_insertions_in_one_clip": 107,
+      "by_language": {
+        "eng": {
+          "words": 312,
+          "word_miss": 0.3686,
+          "char_err": 0.4094,
+          "letter_err": 0.2894
+        },
+        "mixed": {
+          "words": 29,
+          "word_miss": 1.0,
+          "char_err": 0.796,
+          "letter_err": 0.6617
+        },
+        "sot": {
+          "words": 563,
+          "word_miss": 0.9893,
+          "char_err": 1.0835,
+          "letter_err": 0.9463
+        }
+      },
+      "by_switch_position": {
+        "inside": {
+          "words": 568,
+          "word_miss": 0.7588,
+          "char_err": 0.8121,
+          "letter_err": 0.7305
+        },
+        "switch": {
+          "words": 336,
+          "word_miss": 0.8036,
+          "char_err": 0.7804,
+          "letter_err": 0.5804
+        }
+      },
+      "wer_spelling_folded": 0.9558,
+      "cer_spelling_folded": 0.6567,
+      "wer_suffix_split": 0.9281,
+      "efficiency": {
+        "system": "whisper-small-en-int8",
+        "family": "whisper",
+        "language_setting": "en",
+        "int8": true,
+        "parameters_millions": 241.7,
+        "size_on_disk_mb": 412.6,
+        "memory_added_by_model_mb": 1403.8,
+        "peak_process_memory_mb": 2667.3,
+        "load_seconds": 4.71,
+        "clips": 97,
+        "audio_seconds": 202.12,
+        "seconds_per_clip_median": 2.3154,
+        "seconds_per_clip_p95": 3.0555,
+        "real_time_factor": 1.1836,
+        "pass_totals_seconds": [
+          239.23
+        ],
+        "threads": 4,
+        "timing_passes": 1,
+        "seed": 20261202,
+        "machine": "x86_64",
+        "torch": "2.5.1+cpu"
+      }
+    },
+    "mms-1b-nso-int8": {
+      "wer": 0.8639,
+      "wer_interval": [
+        0.823,
+        0.9031
+      ],
+      "wer_capped": 0.8595,
+      "wer_capped_interval": [
+        0.8188,
+        0.8986
+      ],
+      "cer": 0.4065,
+      "cer_interval": [
+        0.3717,
+        0.4339
+      ],
+      "letter_error_rate": 0.3808,
+      "letter_error_rate_interval": [
+        0.3455,
+        0.4086
+      ],
+      "substitutions_per_100_words": 51.1,
+      "deletions_per_100_words": 34.3,
+      "insertions_per_100_words": 1.0,
+      "clips_with_no_output": 0,
+      "most_insertions_in_one_clip": 2,
+      "by_language": {
+        "eng": {
+          "words": 312,
+          "word_miss": 0.6987,
+          "char_err": 0.6337,
+          "letter_err": 0.3576
+        },
+        "mixed": {
+          "words": 29,
+          "word_miss": 1.0,
+          "char_err": 0.8159,
+          "letter_err": 0.4129
+        },
+        "sot": {
+          "words": 563,
+          "word_miss": 0.9325,
+          "char_err": 1.0949,
+          "letter_err": 0.3939
+        }
+      },
+      "by_switch_position": {
+        "inside": {
+          "words": 568,
+          "word_miss": 0.8363,
+          "char_err": 0.8895,
+          "letter_err": 0.3668
+        },
+        "switch": {
+          "words": 336,
+          "word_miss": 0.8839,
+          "char_err": 0.9034,
+          "letter_err": 0.4008
+        }
+      },
+      "wer_spelling_folded": 0.8562,
+      "cer_spelling_folded": 0.4072,
+      "wer_suffix_split": 0.8659,
+      "efficiency": {
+        "system": "mms-1b-nso-int8",
+        "family": "wav2vec2",
+        "language_setting": "nso",
+        "int8": true,
+        "parameters_millions": 964.7,
+        "size_on_disk_mb": 1020.4,
+        "memory_added_by_model_mb": 8990.3,
+        "peak_process_memory_mb": 9338.3,
+        "load_seconds": 18.85,
+        "clips": 97,
+        "audio_seconds": 202.12,
+        "seconds_per_clip_median": 0.8589,
+        "seconds_per_clip_p95": 1.8465,
+        "real_time_factor": 0.4576,
+        "pass_totals_seconds": [
+          92.5
+        ],
+        "threads": 4,
+        "timing_passes": 1,
+        "seed": 20261202,
+        "machine": "x86_64",
+        "torch": "2.5.1+cpu"
+      }
+    }
+  }
+}
