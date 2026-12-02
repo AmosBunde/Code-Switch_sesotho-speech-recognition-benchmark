@@ -3,6 +3,11 @@
 Both take a 16 kHz mono waveform and return text, a confidence between 0 and
 1, and (for Whisper) the language it detected. Decoding is greedy for both, on
 one clip at a time, so the timing comparison is like for like.
+
+An 8-bit system is converted once, in a process of its own, and saved to a
+cache folder (``prepare_int8``). The benchmark then loads only the converted
+model, the way a deployed service would, so its memory figures do not include
+the full-precision copy that the conversion needs.
 """
 
 from __future__ import annotations
@@ -10,6 +15,7 @@ from __future__ import annotations
 import os
 import tempfile
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -19,6 +25,13 @@ WHISPER_REVISION = "973afd24965f72e36ca33b3055d56a652f456b4d"
 MMS_ID = "facebook/mms-1b-all"
 MMS_REVISION = "3d33597edbdaaba14a8e858e2c8caa76e3cec0cd"
 SAMPLE_RATE = 16_000
+SEED = 20261202
+
+# Whisper's own guard against runaway repetition: when the output compresses
+# too well (it repeats itself), decode again with a little randomness. These
+# are the values the transformers documentation gives for it.
+FALLBACK_TEMPERATURES = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
+COMPRESSION_RATIO_THRESHOLD = 1.35
 
 
 @dataclass
@@ -36,6 +49,7 @@ class System:
     family: str  # "whisper" or "wav2vec2"
     language: str  # Whisper: "auto" or a language code. MMS: adapter code.
     int8: bool = False
+    guard: bool = False  # Whisper only: repetition guard (temperature fallback)
 
 
 SYSTEMS = {
@@ -45,6 +59,7 @@ SYSTEMS = {
         System("whisper-small-en", "whisper", "en"),
         System("mms-1b-nso", "wav2vec2", "nso"),
         System("mms-1b-eng", "wav2vec2", "eng"),
+        System("whisper-small-en-guard", "whisper", "en", guard=True),
         System("whisper-small-en-int8", "whisper", "en", int8=True),
         System("mms-1b-nso-int8", "wav2vec2", "nso", int8=True),
     ]
@@ -54,6 +69,60 @@ SYSTEMS = {
 def _quantize(model: torch.nn.Module) -> torch.nn.Module:
     """Store the weights of every linear layer as 8-bit integers."""
     return torch.ao.quantization.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)
+
+
+def int8_path(system: System) -> Path:
+    """Where the converted 8-bit model of a system is kept."""
+    folder = Path(os.environ.get("CSASR_CACHE", Path.home() / ".cache" / "csasr"))
+    revision = WHISPER_REVISION if system.family == "whisper" else MMS_REVISION
+    return folder / f"{system.name}-{revision[:8]}-torch{torch.__version__}.pt"
+
+
+def prepare_int8(system: System) -> Path:
+    """Convert a system to 8-bit and save it whole. Run in its own process."""
+    path = int8_path(system)
+    if path.exists():
+        return path
+    model = _load_float(system)
+    parameters = sum(p.numel() for p in model.parameters())
+    # A weight-normalized layer cannot be saved whole; store its plain weight
+    # and drop the hook that weight normalization leaves on the layer.
+    for module in model.modules():
+        if torch.nn.utils.parametrize.is_parametrized(module, "weight"):
+            torch.nn.utils.parametrize.remove_parametrizations(module, "weight", leave_parametrized=True)
+            module._load_state_dict_pre_hooks.clear()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = path.with_suffix(".partial")
+    torch.save({"model": _quantize(model), "parameters": parameters}, partial)
+    partial.replace(path)
+    return path
+
+
+def _load_float(system: System) -> torch.nn.Module:
+    if system.family == "whisper":
+        from transformers import WhisperForConditionalGeneration
+
+        model = WhisperForConditionalGeneration.from_pretrained(WHISPER_ID, revision=WHISPER_REVISION)
+    else:
+        from transformers import Wav2Vec2ForCTC
+
+        model = Wav2Vec2ForCTC.from_pretrained(
+            MMS_ID, revision=MMS_REVISION, target_lang=system.language, ignore_mismatched_sizes=True
+        )
+    return model.eval()
+
+
+def _load_model(system: System) -> tuple[torch.nn.Module, int]:
+    """The model to run and its parameter count (counted before conversion)."""
+    if not system.int8:
+        model = _load_float(system)
+        return model, sum(p.numel() for p in model.parameters())
+    path = int8_path(system)
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found: run `csasr quantize --system {system.name}` first")
+    # A file this package wrote itself, so loading it whole is safe.
+    saved = torch.load(path, weights_only=False)
+    return saved["model"].eval(), saved["parameters"]
 
 
 def size_on_disk_mb(model: torch.nn.Module) -> float:
@@ -69,25 +138,30 @@ def size_on_disk_mb(model: torch.nn.Module) -> float:
 
 class Whisper:
     def __init__(self, system: System):
-        from transformers import WhisperForConditionalGeneration, WhisperProcessor
+        from transformers import WhisperProcessor
 
         self.processor = WhisperProcessor.from_pretrained(WHISPER_ID, revision=WHISPER_REVISION)
-        model = WhisperForConditionalGeneration.from_pretrained(WHISPER_ID, revision=WHISPER_REVISION)
-        model.eval()
-        self.parameters = sum(p.numel() for p in model.parameters())
-        self.model = _quantize(model) if system.int8 else model
+        self.model, self.parameters = _load_model(system)
         self.language = None if system.language == "auto" else system.language
+        self.guard = system.guard
 
     @torch.inference_mode()
     def transcribe(self, wave: np.ndarray) -> Output:
         features = self.processor(wave, sampling_rate=SAMPLE_RATE, return_tensors="pt").input_features
+        if self.guard:
+            # The retries sample, so fix the seed for each clip: the output
+            # is then the same on every pass and every run.
+            torch.manual_seed(SEED)
+            decoding = {"temperature": FALLBACK_TEMPERATURES, "compression_ratio_threshold": COMPRESSION_RATIO_THRESHOLD}
+        else:
+            decoding = {"do_sample": False}
         out = self.model.generate(
             features,
             language=self.language,
             task="transcribe",
-            do_sample=False,
             num_beams=1,
             max_new_tokens=128,
+            **decoding,
             return_dict_in_generate=True,
             output_scores=True,
         )
@@ -109,15 +183,10 @@ class Whisper:
 
 class Wav2Vec2:
     def __init__(self, system: System):
-        from transformers import AutoProcessor, Wav2Vec2ForCTC
+        from transformers import AutoProcessor
 
         self.processor = AutoProcessor.from_pretrained(MMS_ID, revision=MMS_REVISION, target_lang=system.language)
-        model = Wav2Vec2ForCTC.from_pretrained(
-            MMS_ID, revision=MMS_REVISION, target_lang=system.language, ignore_mismatched_sizes=True
-        )
-        model.eval()
-        self.parameters = sum(p.numel() for p in model.parameters())
-        self.model = _quantize(model) if system.int8 else model
+        self.model, self.parameters = _load_model(system)
         self.blank = self.processor.tokenizer.pad_token_id
 
     @torch.inference_mode()

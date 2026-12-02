@@ -1,6 +1,5 @@
-# Voice recordings and transcripts are personal data: never commit them.
+# Voice recordings and reference transcripts are personal data: never commit them.
 data/
-results/predictions/
 .venv/
 __pycache__/
 *.pyc

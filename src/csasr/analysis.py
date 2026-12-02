@@ -13,7 +13,6 @@ from .report import hypothesis_words
 # color-blind separation. Text stays dark gray; color only marks the series.
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
-LANGUAGE_NAMES = {"eng": "English", "sot": "Sesotho", "mixed": "Mixed (English stem + Sesotho ending)"}
 
 
 def style() -> None:
@@ -122,5 +121,27 @@ def review_curve(risk: np.ndarray, errors: np.ndarray, cost: np.ndarray | None =
     return np.concatenate([[0.0], spent]), np.concatenate([[0.0], found])
 
 
-def area_under(x: np.ndarray, y: np.ndarray) -> float:
-    return float(np.trapezoid(y, x)) if hasattr(np, "trapezoid") else float(np.trapz(y, x))
+def vowel_share(text: str) -> float:
+    """Share of the letters in a transcript that are vowels.
+
+    Sesotho and English both run at about four vowels in ten letters. An
+    output far below that is a string of consonants, which is a failure the
+    model's confidence does not flag.
+    """
+    letters = [ch for ch in text if ch.isalpha()]
+    return sum(ch in "aeiou" for ch in letters) / len(letters) if letters else 0.0
+
+
+def rank_correlation(x, y, given=None) -> float:
+    """Spearman rank correlation of x and y.
+
+    With ``given``, the partial rank correlation: what is left of the link
+    between x and y once the part each shares with ``given`` is taken out.
+    """
+    ranks = pd.DataFrame({"x": np.asarray(x, dtype=float), "y": np.asarray(y, dtype=float)})
+    if given is None:
+        return float(ranks.corr(method="spearman").iloc[0, 1])
+    ranks["z"] = np.asarray(given, dtype=float)
+    r = ranks.corr(method="spearman")
+    xy, xz, yz = r.loc["x", "y"], r.loc["x", "z"], r.loc["y", "z"]
+    return float((xy - xz * yz) / np.sqrt((1 - xz**2) * (1 - yz**2)))

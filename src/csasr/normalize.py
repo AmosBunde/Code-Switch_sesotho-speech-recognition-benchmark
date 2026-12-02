@@ -134,7 +134,7 @@ _CHAR_FOLD = [
     (re.compile(r"oa(?=[a-z])"), "wa"),
     (re.compile(r"(?<=[a-z])ea\b"), "ya"),
     (re.compile(r"(?<=[a-z])oa\b"), "wa"),
-    (re.compile(r"tsh|tš|ch"), "tsh"),
+    (re.compile(r"tsh|ch"), "tsh"),
     (re.compile(r"\bli(?=[a-z])"), "di"),
     (re.compile(r"kh"), "kg"),
 ]
@@ -145,8 +145,7 @@ def fold_spelling(text: str) -> str:
     out: list[str] = []
     for word in text.split():
         word = _WORD_FOLD.get(word, word)
-        if " " not in word:
-            for pattern, replacement in _CHAR_FOLD:
-                word = pattern.sub(replacement, word)
+        for pattern, replacement in _CHAR_FOLD:
+            word = pattern.sub(replacement, word)
         out.append(word)
     return " ".join(out)

@@ -2,6 +2,8 @@
 
 Each system runs in its own process (see ``cli.py``), so the memory figures
 belong to that system alone and one model cannot warm the cache for another.
+Every clip is timed on several passes and the median is kept, because a
+single pass on a shared machine can be off by half.
 """
 
 from __future__ import annotations
@@ -17,11 +19,10 @@ import psutil
 import torch
 
 from .data import load_clips
-from .models import SYSTEMS, load, size_on_disk_mb
+from .models import SEED, SYSTEMS, load, size_on_disk_mb
 
-SEED = 20261202
 THREADS = 4
-TIMING_PASSES = 1
+TIMING_PASSES = 3
 
 
 def _rss_mb() -> float:
@@ -29,7 +30,7 @@ def _rss_mb() -> float:
 
 
 def _peak_mb() -> float:
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e3  # Linux reports kB
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024 / 1e6  # Linux reports KiB
 
 
 def run_system(name: str, data_dir: str | Path, out_dir: str | Path, passes: int = TIMING_PASSES) -> dict:
@@ -46,8 +47,10 @@ def run_system(name: str, data_dir: str | Path, out_dir: str | Path, passes: int
     model = load(system)
     load_seconds = time.perf_counter() - started
     loaded = _rss_mb()
+    peak_load = _peak_mb()
 
     model.transcribe(waves[0])  # warm-up, not timed
+    warmed = _rss_mb()
 
     outputs = None
     timings = np.zeros((passes, len(clips)))
@@ -88,6 +91,11 @@ def run_system(name: str, data_dir: str | Path, out_dir: str | Path, passes: int
         "parameters_millions": round(model.parameters / 1e6, 1),
         "size_on_disk_mb": round(size_on_disk_mb(model.model), 1),
         "memory_added_by_model_mb": round(loaded - before, 1),
+        # Memory the process holds once it is transcribing. This is what a
+        # running service needs; the peaks include the moment of loading.
+        "memory_after_warmup_mb": round(warmed, 1),
+        "memory_after_run_mb": round(_rss_mb(), 1),
+        "peak_during_load_mb": round(peak_load, 1),
         "peak_process_memory_mb": round(_peak_mb(), 1),
         "load_seconds": round(load_seconds, 2),
         "clips": len(clips),
@@ -96,6 +104,8 @@ def run_system(name: str, data_dir: str | Path, out_dir: str | Path, passes: int
         "seconds_per_clip_p95": round(float(np.percentile(seconds, 95)), 4),
         "real_time_factor": round(float(seconds.sum() / audio.sum()), 4),
         "pass_totals_seconds": [round(float(x), 2) for x in timings.sum(axis=1)],
+        # Slowest pass over fastest: how much the machine's load moved the timing.
+        "pass_spread": round(float(timings.sum(axis=1).max() / timings.sum(axis=1).min()), 3),
         "threads": THREADS,
         "timing_passes": passes,
         "seed": SEED,
